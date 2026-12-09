@@ -42,6 +42,22 @@ Chrome 151 不允许在默认 profile 上开远程调试（报 `DevTools remote 
 
 服务类目是**两级级联菜单**：点大类只是展开子菜单，叶子项才是可选值。选「教育服务」会追加必填的资质材料（JPG/PNG、最多 3 张）——没有可传的资质就换类目，最终选「工具 - 预约/报名」，正对连接器的报名行动，无资质要求。
 
+## 工具链：下次直接走
+
+一次性浏览器脚本已固化为同目录 `workbuddy-submit.py`，四条命令对应四件事：
+
+```bash
+python workbuddy-submit.py pack <资产包目录> -o /tmp/connector.zip    # 打包 + 前置校验
+python workbuddy-submit.py submit --zip /tmp/connector.zip --category 工具 --subcategory 预约/报名
+python workbuddy-submit.py status                                     # 列表与审核状态
+python workbuddy-submit.py credential --id oc_xxx --token qtpat_xxx   # 填测试 Key；加 --submit 才交
+```
+
+- `pack` 把平台三条硬校验前置：`name`/`description`/`version` 齐全、`url` 必须 https 且非占位符、`skills/*/SKILL.md` 在包；README/CHANGELOG 不入包。
+- 浏览器前置与「接管浏览器」节相同（CDP 9222 + 已登录）；系统 python 没有 playwright 时，用装了 playwright 的解释器跑。
+- `pack` 与 `status` 已实跑验证（status 实测拉到列表页与审核状态）；`submit`/`credential` 的选择器取自本次走通的原样脚本，未做端到端重放——重放会产生真实提审记录，首次复用逐条看输出。
+- 测试 Key 在账号中心「访问令牌」签 `qtpat_` 令牌（建议设过期），审完可吊销；凭据只进平台表单，不入仓。
+
 ## 结果
 
 - 量潮课堂 v0.1.0 已提交审核，状态「审核中」（平台侧资产 ID 属账号信息，不入仓）；当日提审额度 1/10；
